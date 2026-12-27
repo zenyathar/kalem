@@ -471,7 +471,7 @@ function redactResult(cmd: string, result: unknown): unknown {
 
 function logIpc(entry: IpcLogEntry): void {
   if (!import.meta.env.DEV && import.meta.env.MODE !== 'mock') return;
-  entry.args = entry.cmd === 'font_import' ? { data: REDACTED } : redact(entry.cmd, entry.args as Record<string, unknown> | undefined);
+  entry.args = (entry.cmd === 'font_import' || entry.cmd === 'theme_import_bytes') ? { data: REDACTED } : redact(entry.cmd, entry.args as Record<string, unknown> | undefined);
   entry.result = redactResult(entry.cmd, entry.result);
   if ((entry.cmd.startsWith('sync_') || isQuoteCardCmd(entry.cmd)) && entry.error !== undefined) entry.error = redactError(entry.error);
   const log = (window.__kalemIpcLog ??= []);
@@ -621,6 +621,7 @@ export const ipc = {
 
   themesList: () => call<ThemesListing>('themes_list'),
   themeImport: (path: string, replace = false) => call<ThemeFile>('theme_import', { path, replace }),
+  themeImportBytes: (name: string, data: number[], replace = false) => call<ThemeFile>('theme_import_bytes', { name, data, replace }),
   themeRemove: (file: string) => call<ThemesListing>('theme_remove', { file }),
   windowVibrancySet: (effect: VibrancyEffect, dark: boolean) => call<VibrancyResult>('window_vibrancy_set', { effect, dark }),
 

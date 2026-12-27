@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 import type { ImportContract } from '../../src/dev/mock-import';
 
-export { MOCK_MD_SOURCE, MOCK_SCRIV_SOURCE, assertOutline, outlineNodes } from '../../src/dev/mock-import';
+export { MOCK_MD_SOURCE, MOCK_SCRIV_SOURCE, MOCK_NW_SOURCE, assertOutline, outlineNodes } from '../../src/dev/mock-import';
 export type { ImportContract } from '../../src/dev/mock-import';
 
 export const IMPORT: ImportContract = JSON.parse(

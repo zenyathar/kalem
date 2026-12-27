@@ -14,6 +14,22 @@
 
   const uid = $props.id();
   let root = $state<HTMLElement | null>(null);
+  const mobile = isMobileOs();
+  let fileInput = $state<HTMLInputElement>();
+  let importing = $state(false);
+
+  async function importThemeFile(e: Event) {
+    const input = e.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file || importing) return;
+    importing = true;
+    try {
+      await themes.addFile(file);
+    } finally {
+      importing = false;
+    }
+  }
 
   const following = $derived(settings.theme === 'auto');
   const cards = $derived(themes.cards);
@@ -245,23 +261,23 @@
     <p class="note" data-testid="glass-note" data-reason={glassReason}>{t(`glass.${glassReason}` as MessageKey)}</p>
   {/if}
 
-  {#if !isMobileOs()}
-    <div class="files">
-      <button type="button" class="add" data-testid="theme-add" onclick={() => void themes.add()}>{t('settings.themeAdd')}</button>
-      {#if themes.dir}
-        <details class="folder-box" data-testid="theme-folder-box">
-          <summary class="folder-sum" data-testid="theme-folder-toggle">
-            <span class="folder-chev" aria-hidden="true"><Icon name="chev" size={10} /></span>
-            <span>{t('settings.themeFolderToggle')}</span>
-          </summary>
-          <div class="folder-body">
-            <p class="folder" data-testid="theme-folder">{t('settings.themeFolder', { dir: themes.dir })}</p>
-            <button type="button" class="copy-dir" data-testid="theme-folder-copy" onclick={() => void copyThemeDir()}>{t('settings.themeFolderCopy')}</button>
-          </div>
-        </details>
-      {/if}
-    </div>
-  {/if}
+  <div class="files">
+    <button type="button" class="add" data-testid="theme-add" disabled={importing} onclick={() => mobile ? fileInput?.click() : void themes.add()}>{t('settings.themeAdd')}</button>
+    {#if mobile}
+      <input type="file" accept=".json,application/json" hidden bind:this={fileInput} onchange={importThemeFile} data-testid="theme-file" />
+    {:else if themes.dir}
+      <details class="folder-box" data-testid="theme-folder-box">
+        <summary class="folder-sum" data-testid="theme-folder-toggle">
+          <span class="folder-chev" aria-hidden="true"><Icon name="chev" size={10} /></span>
+          <span>{t('settings.themeFolderToggle')}</span>
+        </summary>
+        <div class="folder-body">
+          <p class="folder" data-testid="theme-folder">{t('settings.themeFolder', { dir: themes.dir })}</p>
+          <button type="button" class="copy-dir" data-testid="theme-folder-copy" onclick={() => void copyThemeDir()}>{t('settings.themeFolderCopy')}</button>
+        </div>
+      </details>
+    {/if}
+  </div>
 </div>
 
 <style>

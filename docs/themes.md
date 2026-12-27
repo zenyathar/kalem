@@ -14,8 +14,9 @@ name, and change the colours.
 ## Where theme files go
 
 Settings › Appearance › **Add theme…** copies a `.json` file into the themes folder of this
-computer (the folder is shown under the button). You can also put files there yourself; the
-list is read when Kalem starts and each time Settings opens.
+device. On Android, choose the file in the system file picker; Kalem keeps a private copy.
+On desktop, the folder is shown under the button and you can also put files there yourself.
+The list is read when Kalem starts and each time Settings opens.
 
 | System | Folder |
 |---|---|
@@ -23,7 +24,7 @@ list is read when Kalem starts and each time Settings opens.
 | macOS | `~/Library/Application Support/ink.kalem/themes` |
 | Linux | `~/.config/ink.kalem/themes` |
 
-Themes are per computer: they are not part of a project and are not synced.
+Themes are per device: they are not part of a project and are not synced.
 
 Kalem never deletes a theme file. **Remove** (the × beside a theme added on this computer)
 asks first, naming the file, then moves it into the `removed` folder inside the themes folder

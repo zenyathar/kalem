@@ -49,6 +49,7 @@ describe('ImportSheet', () => {
     expect(kinds.map((k) => [k.value, k.checked])).toEqual([
       ['scrivener', true],
       ['markdown', false],
+      ['novelwriter', false],
     ]);
     expect(document.getElementById(kinds[1].getAttribute('aria-describedby')!)?.textContent).toBe('A folder of .md files, such as an Obsidian vault.');
     expect(document.activeElement).toBe(kinds[0]);
@@ -62,6 +63,19 @@ describe('ImportSheet', () => {
     expect(run.disabled).toBe(false);
     await fireEvent.input(screen.getByTestId('import-title'), { target: { value: '  ' } });
     expect(run.disabled).toBe(true);
+  });
+
+  it('selects novelWriter and sends its folder to the normal importer', async () => {
+    open();
+    const radio = screen.getByTestId('import-kind').querySelector<HTMLInputElement>('input[value="novelwriter"]')!;
+    await fireEvent.click(radio);
+    backend.openAnswers.push('/mock/sources/Novel', '/home/me');
+    await fireEvent.click(screen.getByTestId('import-choose'));
+    await settle();
+    expect((screen.getByTestId('import-title') as HTMLInputElement).value).toBe('Novel');
+    await fireEvent.click(screen.getByTestId('import-run'));
+    await vi.waitFor(() => expect(screen.queryByTestId('import-report')).not.toBeNull());
+    expect(backend.imported).toEqual([{ kind: 'novelwriter', source: '/mock/sources/Novel', dest: '/home/me/Novel', lang: 'en' }]);
   });
 
   it('the report: the counts exactly, each issue under its kind; Done closes', async () => {

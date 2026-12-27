@@ -1,4 +1,5 @@
 pub mod markdown;
+pub mod novelwriter;
 pub mod report;
 pub mod rtf;
 pub mod scrivener;
@@ -32,6 +33,10 @@ pub const REFUSALS: &[(&str, &str)] = &[
     ),
     ("not_scrivener", "not a Scrivener project (a .scriv folder)"),
     ("not_folder", "not a folder"),
+    (
+        "not_novelwriter",
+        "not a novelWriter project folder (nwProject.nwx and content/)",
+    ),
     ("scrivener_2", scrivener::SCRIVENER_2),
     (
         "no_scrivx",
@@ -210,6 +215,7 @@ pub fn import(
     let plan = match kind {
         ImportKind::Scrivener => scrivener::read(fs.as_ref(), source, &entry, progress)?,
         ImportKind::Markdown => markdown::read(fs.as_ref(), source, progress)?,
+        ImportKind::Novelwriter => novelwriter::read(fs.as_ref(), source, &entry, progress)?,
     };
     let total = count(&plan.manuscript).0 + count(&plan.trash).0;
     progress(ImportStage::Writing, total, total);
@@ -253,11 +259,13 @@ fn check(fs: &dyn ProjectFs, kind: ImportKind, source: &Path, dest: &Path) -> Re
         return Err(refused(match kind {
             ImportKind::Scrivener => "not_scrivener",
             ImportKind::Markdown => "not_folder",
+            ImportKind::Novelwriter => "not_novelwriter",
         }));
     }
     match kind {
         ImportKind::Scrivener => scrivener::find_scrivx(fs, source),
         ImportKind::Markdown => Ok(source.to_path_buf()),
+        ImportKind::Novelwriter => novelwriter::find_project(fs, source),
     }
 }
 

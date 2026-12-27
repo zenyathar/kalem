@@ -9,7 +9,7 @@ import type { ProjectSnapshot } from '../lib/ipc/types/ProjectSnapshot';
 import type { RecentProject } from '../lib/ipc/types/RecentProject';
 import { IMPORT_PROGRESS } from '../lib/ipc/types/events';
 import { MockBackend, SAMPLE_ROOT } from './mock-backend';
-import { assertOutline, FEATURE_NAMES, MOCK_MD_SOURCE, MOCK_SCRIV_SOURCE, outlineNodes, outlineProblems, type ImportContract } from './mock-import';
+import { assertOutline, FEATURE_NAMES, MOCK_MD_SOURCE, MOCK_SCRIV_SOURCE, MOCK_NW_SOURCE, outlineNodes, outlineProblems, type ImportContract } from './mock-import';
 import en from '../lib/i18n/en.json';
 import idJson from '../lib/i18n/id.json';
 import { refsOf, sniff, decodeBase64 } from './mock-assets';
@@ -20,7 +20,7 @@ function setup() {
   const events: [string, unknown][] = [];
   const b = new MockBackend((e, p) => events.push([e, p]), { seed: 'sample', tzOffsetMin: 420 }, { imports: outlines });
   const call = <T>(cmd: string, args: Record<string, unknown> = {}) => b.handle(cmd, args) as Promise<T>;
-  const run = (kind: 'scrivener' | 'markdown', source: string, dest: string, lang = 'en') => call<ImportResult>('import_project', { kind, source, dest, lang });
+  const run = (kind: 'scrivener' | 'markdown' | 'novelwriter', source: string, dest: string, lang = 'en') => call<ImportResult>('import_project', { kind, source, dest, lang });
   return { b, call, run, events };
 }
 
@@ -232,5 +232,14 @@ describe('import: the unsupported feature names (parity)', () => {
   it('import.feature.<code> in en.json and id.json say the same, for exactly these codes', () => {
     expect(i18n(en as Record<string, string>)).toEqual(Object.fromEntries(features.map((f) => [f.code, f.en])));
     expect(i18n(idJson as Record<string, string>)).toEqual(Object.fromEntries(features.map((f) => [f.code, f.id])));
+  });
+});
+
+describe('mock import: novelWriter', () => {
+  it('creates the ordered outline with excluded notes and metadata', async () => {
+    const { run } = setup();
+    const r = await run('novelwriter', MOCK_NW_SOURCE, '/mock/new/Novel');
+    assertOutline(r.snapshot.tree, outlines.novelwriter);
+    expect(r.report).toMatchObject({ kind: 'novelwriter', docs: 4, folders: 2, trashed: 1 });
   });
 });

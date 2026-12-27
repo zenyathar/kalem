@@ -638,3 +638,66 @@ fn a_refused_replace_names_the_file_already_there() {
         "{\"id\":\"moss-two\"}"
     );
 }
+
+#[test]
+fn byte_import_preserves_original_bytes_and_requires_confirmation_to_replace() {
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path().join("themes");
+    let original = "\u{feff}{\"name\":\"Мстя\"}".as_bytes().to_vec();
+    let added = themes::import_bytes(&StdFs, &dir, "MSTYA.JSON", original.clone(), false).unwrap();
+    assert_eq!(added.file, "mstya.json");
+    assert_eq!(added.text.as_deref(), Some("{\"name\":\"Мстя\"}"));
+    assert_eq!(added.bytes, original.len() as u32);
+    let target = dir.join("mstya.json");
+    assert_eq!(std::fs::read(&target).unwrap(), original);
+    themes::import_bytes(&StdFs, &dir, "MSTYA.JSON", original.clone(), false).unwrap();
+    assert!(!dir.join("removed").exists());
+    let replacement = b"{}".to_vec();
+    let err =
+        themes::import_bytes(&StdFs, &dir, "MSTYA.JSON", replacement.clone(), false).unwrap_err();
+    assert_eq!(IpcError::from(err).kind, ErrorKind::AlreadyExists);
+    assert_eq!(std::fs::read(&target).unwrap(), original);
+    themes::import_bytes(&StdFs, &dir, "MSTYA.JSON", replacement.clone(), true).unwrap();
+    assert_eq!(std::fs::read(target).unwrap(), replacement);
+    assert_eq!(
+        std::fs::read(dir.join("removed/mstya.json")).unwrap(),
+        original
+    );
+}
+
+#[test]
+fn byte_import_rejects_bad_names_sizes_and_utf8_without_writing() {
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path().join("themes");
+    for name in [
+        "../bad.json",
+        "a/b.json",
+        "a\\b.json",
+        "c:bad.json",
+        "a\0b.json",
+        ".json",
+        "a.txt",
+    ] {
+        let err = themes::import_bytes(&StdFs, &dir, name, b"{}".to_vec(), true).unwrap_err();
+        assert_eq!(IpcError::from(err).kind, ErrorKind::Invalid, "{name}");
+    }
+    for data in [vec![0xff], vec![b' '; MAX_BYTES as usize + 1]] {
+        let err = themes::import_bytes(&StdFs, &dir, "a.json", data, true).unwrap_err();
+        assert_eq!(IpcError::from(err).kind, ErrorKind::Invalid);
+    }
+    assert!(!dir.exists());
+    let data = vec![b' '; MAX_BYTES as usize];
+    let added = themes::import_bytes(&StdFs, &dir, "a.json", data, false).unwrap();
+    assert_eq!(added.bytes, MAX_BYTES as u32);
+}
+
+#[cfg(unix)]
+#[test]
+fn desktop_import_still_normalizes_literal_separators_in_a_basename() {
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path().join("themes");
+    let src = tmp.path().join("a:b\\c.json");
+    std::fs::write(&src, "{}").unwrap();
+    let added = themes::import(&StdFs, &dir, &src, false).unwrap();
+    assert_eq!(added.file, "a-b-c.json");
+}

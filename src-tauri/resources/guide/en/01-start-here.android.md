@@ -12,4 +12,6 @@ That is the whole trick. You write small pieces, Kalem keeps them safe, and Cont
 
 Settings › General › Language packs also offers optional offline packs for English and Bahasa Indonesia: a curated dictionary and thesaurus, and grammar and EYD V checking you can turn on. Everything runs on your device and skips Codex names automatically.
 
+In Settings › Appearance, tap Add theme… and choose a JSON theme file. Kalem keeps its own copy on this device. Choose the added theme in the list or in the light and dark pickers.
+
 If you ever need a hand, tap Help at the bottom of Contents (or open Settings › Help) to search how things work, reopen this guide, or tap Report a problem (also in Settings › About). Reports send what you type, any screenshot you add, and the app details listed in the sheet. A crash log goes only if you tick it. Kalem never adds your book's text by itself.

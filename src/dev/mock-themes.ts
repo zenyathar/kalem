@@ -43,7 +43,7 @@ export type RefusalMessages = Record<string, string>;
 const err = (kind: IpcError['kind'], message: string): IpcError => ({ kind, message });
 
 const utf8Len = (s: string) => new TextEncoder().encode(s).length;
-const isJson = (name: string) => name.toLowerCase().endsWith('.json');
+const isJson = (name: string) => name.length > 5 && name.toLowerCase().endsWith('.json');
 
 export { fileName };
 
@@ -115,6 +115,25 @@ export class MockThemes {
     if (!src) throw this.refuse('not_found', 'not_found');
     if (src.dir) throw this.refuse('not_file');
     const base = baseName(path);
+    return this.save(base, src, replace);
+  }
+
+  importBytes(name: string, data: unknown, replace = false): ThemeFile {
+    if (/[\\/:\0]/.test(name)) throw this.refuse('not_file');
+    if (!isJson(name)) throw this.refuse('not_json_ext');
+    if (!Array.isArray(data)) throw this.refuse('not_file');
+    if (data.length > MAX_BYTES) throw this.refuse('too_large');
+    if (!data.every((b) => Number.isInteger(b) && b >= 0 && b <= 255)) throw this.refuse('not_file');
+    let text: string;
+    try {
+      text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(Uint8Array.from(data));
+    } catch {
+      throw this.refuse('not_utf8');
+    }
+    return this.save(name, { text, bytes: data.length }, replace);
+  }
+
+  private save(base: string, src: MockHostFile, replace: boolean): ThemeFile {
     if (!isJson(base)) throw this.refuse('not_json_ext');
     const bytes = src.bytes ?? utf8Len(src.text);
     if (bytes > MAX_BYTES) throw this.refuse('too_large');

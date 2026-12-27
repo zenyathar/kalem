@@ -87,6 +87,7 @@ export const COMMANDS = [
   "import_project",
   "themes_list",
   "theme_import",
+  "theme_import_bytes",
   "theme_remove",
   "window_vibrancy_set",
   "revision_status",

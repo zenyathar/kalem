@@ -12,4 +12,6 @@ Begitulah caranya. Kamu menulis potongan kecil, Kalem menjaganya, dan Daftar Isi
 
 Di Pengaturan › Umum › Paket bahasa ada juga paket offline opsional untuk bahasa Inggris dan bahasa Indonesia: kamus dan tesaurus pilihan, serta pemeriksa tata bahasa dan EYD V yang bisa kamu nyalakan. Semuanya berjalan di perangkatmu dan otomatis melewati nama dari Kodeks.
 
+Di Pengaturan › Tampilan, ketuk Tambah tema… lalu pilih file tema JSON. Kalem menyimpan salinannya di perangkat ini. Pilih tema baru di daftar atau di pilihan tema terang dan gelap.
+
 Kalau suatu saat butuh bantuan, ketuk Bantuan di bagian bawah Daftar Isi (atau buka Pengaturan › Bantuan) untuk mencari cara kerja fitur, membuka panduan ini lagi, atau mengetuk Laporkan masalah (juga ada di Pengaturan › Tentang). Laporan mengirim apa yang kamu tulis di formulir, screenshot yang kamu lampirkan, dan detail aplikasi yang tertera di panel. Log crash hanya ikut terkirim jika kamu mencentangnya. Kalem tidak pernah menyertakan isi bukumu secara otomatis.

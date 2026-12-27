@@ -22,7 +22,7 @@ pub const MAX_RTF: u64 = 50 * 1024 * 1024;
 const MAX_XML_DEPTH: usize = 256;
 const MAX_BINDER_DEPTH: usize = 256;
 
-fn check_xml_depth(text: &str, max_depth: usize) -> bool {
+pub(super) fn check_xml_depth(text: &str, max_depth: usize) -> bool {
     let b = text.as_bytes();
     let mut i = 0usize;
     let mut depth = 0usize;

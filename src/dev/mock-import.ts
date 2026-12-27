@@ -8,6 +8,7 @@ import type { ImportReport } from '../lib/ipc/types/ImportReport';
 
 export const MOCK_SCRIV_SOURCE = '/mock/sources/Bintang.scriv';
 export const MOCK_MD_SOURCE = '/mock/sources/Hujan';
+export const MOCK_NW_SOURCE = '/mock/sources/Novel';
 export const IMPORT_REPORT_PATH = '.kalem/import-report.md';
 
 export interface OutlineNode {
@@ -36,10 +37,11 @@ export interface Outline {
 export interface ImportContract {
   scrivener: Outline;
   markdown: Outline;
+  novelwriter: Outline;
 }
 
 export function mockSourceKind(source: string): ImportKind | null {
-  return source === MOCK_SCRIV_SOURCE ? 'scrivener' : source === MOCK_MD_SOURCE ? 'markdown' : null;
+  return source === MOCK_SCRIV_SOURCE ? 'scrivener' : source === MOCK_MD_SOURCE ? 'markdown' : source === MOCK_NW_SOURCE ? 'novelwriter' : null;
 }
 
 export function outlineNodes(o: Outline): number {
@@ -76,7 +78,7 @@ const itemText = (lang: string, i: ImportIssue) => (i.kind === 'unsupported' && 
 export function reportText(lang: string, r: ImportReport): string {
   const id = lang === 'id';
   const counted = (n: number, one: string, many: string, idw: string) => (id ? `${n} ${idw}` : `${n} ${n === 1 ? one : many}`);
-  const kind = r.kind === 'scrivener' ? (id ? 'Proyek Scrivener 3' : 'Scrivener 3 project') : id ? 'Folder Markdown' : 'Markdown folder';
+  const kind = r.kind === 'scrivener' ? (id ? 'Proyek Scrivener 3' : 'Scrivener 3 project') : r.kind === 'novelwriter' ? (id ? 'Proyek novelWriter' : 'novelWriter project') : id ? 'Folder Markdown' : 'Markdown folder';
   let s = `# ${id ? 'Laporan impor' : 'Import report'}\n\n- ${id ? 'Diimpor dari' : 'Imported from'}: ${r.source} (${kind})\n- ${id ? 'Proyek baru' : 'New project'}: ${r.title}\n\n## ${id ? 'Yang terbawa' : 'What came across'}\n\n`;
   for (const l of [
     counted(r.docs, 'scene', 'scenes', 'adegan'),
@@ -91,7 +93,7 @@ export function reportText(lang: string, r: ImportReport): string {
   for (const [k, en, idt] of KIND_TITLES) {
     const list = r.issues.filter((i) => i.kind === k);
     if (!list.length) continue;
-    s += `### ${id ? idt : en} (${list.length})\n\n`;
+    s += `### ${r.kind === 'novelwriter' && k === 'unsupported' ? (id ? 'Format novelWriter yang perlu diperiksa' : 'novelWriter formatting to review') : id ? idt : en} (${list.length})\n\n`;
     for (const i of list.slice(0, 50)) s += i.detail ? `- ${itemText(lang, i)}: ${i.detail}\n` : `- ${itemText(lang, i)}\n`;
     if (list.length > 50) s += `- ${id ? `dan ${list.length - 50} lainnya` : `and ${list.length - 50} more`}\n`;
     s += '\n';

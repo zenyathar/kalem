@@ -275,3 +275,33 @@ describe('mock window material: window_vibrancy_set', () => {
     expect(m.setVibrancy(effect, true)).toEqual(want);
   });
 });
+
+describe('mobile byte import', () => {
+  it('preserves UTF-8 bytes and BOM and asks before replacing', () => {
+    const m = fresh();
+    const text = '\uFEFF{"name":"Мстя"}';
+    const data = Array.from(new TextEncoder().encode(text));
+    const added = m.importBytes('MSTYA.JSON', data);
+    expect(added).toEqual({ file: 'mstya.json', bytes: data.length, text: text.slice(1), error: null });
+    expect(m.importBytes('MSTYA.JSON', data)).toEqual(added);
+    expect(m.removed.size).toBe(0);
+    expect(refusalOf(() => m.importBytes('MSTYA.JSON', [123, 125])).kind).toBe('already_exists');
+    expect(m.list().files).toEqual([added]);
+    m.importBytes('MSTYA.JSON', [123, 125], true);
+    expect(m.removed.get('mstya.json')?.text).toBe(text);
+    expect(m.list().files[0].text).toBe('{}');
+  });
+
+  it('rejects invalid names, payloads and UTF-8 without writing', () => {
+    const m = fresh();
+    for (const name of ['../bad.json', 'a/b.json', 'a\\b.json', 'c:bad.json', 'a\0b.json', '.json', 'a.txt']) {
+      expect(refusalOf(() => m.importBytes(name, [123, 125], true)).kind).toBe('invalid');
+    }
+    for (const data of [[256], [-1], [1.5], [255], 'not bytes', new Array(MAX_BYTES + 1).fill(32)]) {
+      expect(refusalOf(() => m.importBytes('a.json', data, true)).kind).toBe('invalid');
+    }
+    expect(m.files.size).toBe(0);
+    expect(m.removed.size).toBe(0);
+    expect(m.importBytes('a.json', new Array(MAX_BYTES).fill(32)).bytes).toBe(MAX_BYTES);
+  });
+});

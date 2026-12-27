@@ -4,7 +4,7 @@ import { ipc, KalemError, type ThemeFile, type ThemesListing } from '../ipc';
 import { applyTheme, CACHE_KEY, type CacheEntry } from '../themes/apply';
 import { BUILTIN, builtinTheme, utsuwa } from '../themes/builtin';
 import { parseColor, parseLength } from '../themes/color';
-import { THEME_ID, TOKENS } from '../themes/tokens';
+import { THEME_ID, THEME_MAX_BYTES, TOKENS } from '../themes/tokens';
 import { baseName, themeFileName } from '../themes/fileName';
 import { fileProblem, parseTheme, type Theme, type ThemeProblem } from '../themes/validate';
 import { ui } from './ui.svelte';
@@ -174,19 +174,39 @@ class ThemesStore {
       return;
     }
     if (typeof picked !== 'string') return;
-    await this.#import(picked, false);
+    await this.#import(themeFileName(baseName(picked)), (replace) => ipc.themeImport(picked, replace), false);
   }
 
-  async #import(path: string, replace: boolean): Promise<void> {
+  async addFile(file: File): Promise<void> {
+    let data: number[];
+    try {
+      if (/[\\/:\0]/.test(file.name)) throw new KalemError('theme_import_bytes', 'invalid', 'not_file');
+      if (file.name.length <= 5 || !/\.json$/i.test(file.name)) throw new KalemError('theme_import_bytes', 'invalid', 'not_json_ext');
+      if (file.size > THEME_MAX_BYTES) throw new KalemError('theme_import_bytes', 'invalid', 'too_large');
+      const buffer = await file.arrayBuffer();
+      if (buffer.byteLength > THEME_MAX_BYTES) throw new KalemError('theme_import_bytes', 'invalid', 'too_large');
+      data = Array.from(new Uint8Array(buffer));
+    } catch (e) {
+      this.#addFailed(e);
+      return;
+    }
+    await this.#import(themeFileName(file.name), (replace) => ipc.themeImportBytes(file.name, data, replace), false);
+  }
+
+  #addFailed(e: unknown): void {
+    ui.toast(t('toast.themeAddFailed', { reason: t(`theme.why.${whyCode(e)}` as MessageKey) }), 'error', { key: 'theme-add' });
+  }
+
+  async #import(file: string, importer: (replace: boolean) => Promise<ThemeFile>, replace: boolean): Promise<void> {
     let added: ThemeFile;
     try {
-      added = await ipc.themeImport(path, replace);
+      added = await importer(replace);
     } catch (e) {
       if (!replace && e instanceof KalemError && e.kind === 'already_exists') {
-        this.#confirmReplace(path);
+        this.#confirmReplace(file, importer);
         return;
       }
-      ui.toast(t('toast.themeAddFailed', { reason: t(`theme.why.${whyCode(e)}` as MessageKey) }), 'error', { key: 'theme-add' });
+      this.#addFailed(e);
       return;
     }
     await this.load();
@@ -206,8 +226,7 @@ class ThemesStore {
     this.reveal = card.key;
   }
 
-  #confirmReplace(path: string): void {
-    const file = themeFileName(baseName(path));
+  #confirmReplace(file: string, importer: (replace: boolean) => Promise<ThemeFile>): void {
     const old = this.community.find((c) => c.file === file);
     ui.confirm = {
       title: t('confirm.themeReplaceTitle', { file }),
@@ -215,7 +234,7 @@ class ThemesStore {
       more: 0,
       note: t('confirm.themeReplaceNote', { file }),
       ok: t('confirm.themeReplaceOk'),
-      run: () => this.#import(path, true),
+      run: () => this.#import(file, importer, true),
       afterRun: () => {},
     };
   }

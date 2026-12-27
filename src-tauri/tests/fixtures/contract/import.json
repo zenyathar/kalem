@@ -235,6 +235,97 @@
     { "code": "snapshots", "en": "Snapshots", "id": "Snapshot" },
     { "code": "bookmarks", "en": "Bookmarks", "id": "Bookmark" }
   ],
+  "novelwriter": {
+    "title": "Novel",
+    "sources": [
+      "import/novelwriter/Novel"
+    ],
+    "statuses": [
+      "todo",
+      "draft",
+      "revised",
+      "done",
+      "nw-s000001"
+    ],
+    "manuscript": [
+      {
+        "kind": "folder",
+        "title": "Глава",
+        "status": "nw-s000001",
+        "synopsis": "Начало истории.",
+        "children": [
+          {
+            "kind": "doc",
+            "title": "Глава — text",
+            "status": "nw-s000001",
+            "body_contains": [
+              "**Вступление.**"
+            ]
+          },
+          {
+            "kind": "doc",
+            "title": "Сцена",
+            "status": "nw-s000001",
+            "synopsis": "Встреча.",
+            "keywords": [
+              "Герой"
+            ],
+            "body_contains": [
+              "*Привет!*"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "folder",
+        "title": "Персонажи",
+        "compile": false,
+        "children": [
+          {
+            "kind": "doc",
+            "title": "Герой",
+            "compile": false,
+            "synopsis": "Главный герой.",
+            "keywords": [
+              "Герой"
+            ],
+            "body_contains": [
+              "Описание персонажа."
+            ]
+          }
+        ]
+      }
+    ],
+    "trash": [
+      {
+        "kind": "doc",
+        "title": "Старое",
+        "compile": false,
+        "body_contains": [
+          "Удалённый текст."
+        ]
+      }
+    ],
+    "research_files": [],
+    "assets": 0,
+    "report": {
+      "docs": 4,
+      "folders": 2,
+      "images": 0,
+      "trashed": 1,
+      "research_files": 0,
+      "issue_kinds": [
+        "text_with_children"
+      ],
+      "issues": [
+        {
+          "kind": "text_with_children",
+          "item": "Глава",
+          "detail": null
+        }
+      ]
+    }
+  },
   "refusals": [
     {
       "code": "not_absolute",
@@ -251,6 +342,10 @@
     {
       "code": "not_folder",
       "message": "not a folder"
+    },
+    {
+      "code": "not_novelwriter",
+      "message": "not a novelWriter project folder (nwProject.nwx and content/)"
     },
     {
       "code": "scrivener_2",

@@ -187,6 +187,7 @@ commands![
     import::import_project,
     themes::themes_list,
     themes::theme_import,
+    themes::theme_import_bytes,
     themes::theme_remove,
     window::window_vibrancy_set,
     revision::revision_status,

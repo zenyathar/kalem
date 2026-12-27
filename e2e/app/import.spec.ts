@@ -20,11 +20,11 @@ function rowText(lang: Locale, i: { kind: string; item: string; detail: string |
   return i.detail ? `${i.item} ${i.detail}` : i.item;
 }
 
-async function chosen(page: Page, source = MOCK_SCRIV_SOURCE, kind: 'scrivener' | 'markdown' = 'scrivener') {
+async function chosen(page: Page, source = MOCK_SCRIV_SOURCE, kind: 'scrivener' | 'markdown' | 'novelwriter' = 'scrivener') {
   const u = await gotoWelcome(page);
   await u.import.open.click();
   await expect(u.import.sheet).toBeVisible();
-  if (kind === 'markdown') await u.import.kindRadio('markdown').check();
+  if (kind !== 'scrivener') await u.import.kindRadio(kind).check();
   await mock.dialog(page, source);
   await u.import.choose.click();
   await expect(u.import.sourcePath).toHaveText(source);
@@ -62,12 +62,12 @@ test.describe('the sheet (#22)', () => {
     await expect(u.import.open).toBeFocused();
   });
 
-  test('offers Scrivener (checked) and Markdown; Run waits for a source and a title', async ({ page }) => {
+  test('offers Scrivener (checked), Markdown and novelWriter; Run waits for a source and a title', async ({ page }) => {
     const u = await gotoWelcome(page);
     await u.import.open.click();
     const radios = u.import.kind.locator('input[type="radio"]');
-    await expect(radios).toHaveCount(2);
-    expect(await radios.evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value))).toEqual(['scrivener', 'markdown']);
+    await expect(radios).toHaveCount(3);
+    expect(await radios.evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value))).toEqual(['scrivener', 'markdown', 'novelwriter']);
     await expect(u.import.kindRadio('scrivener')).toBeChecked();
     await expect(u.import.kindRadio('markdown')).not.toBeChecked();
     await expect(u.import.run).toBeDisabled();

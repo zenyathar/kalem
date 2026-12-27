@@ -37,6 +37,7 @@ struct Words {
     source: &'static str,
     scrivener: &'static str,
     markdown: &'static str,
+    novelwriter: &'static str,
     project: &'static str,
     counts: &'static str,
     issues: &'static str,
@@ -48,6 +49,7 @@ const EN: Words = Words {
     source: "Imported from",
     scrivener: "Scrivener 3 project",
     markdown: "Markdown folder",
+    novelwriter: "novelWriter project",
     project: "New project",
     counts: "What came across",
     issues: "What needs a look",
@@ -59,6 +61,7 @@ const ID: Words = Words {
     source: "Diimpor dari",
     scrivener: "Proyek Scrivener 3",
     markdown: "Folder Markdown",
+    novelwriter: "Proyek novelWriter",
     project: "Proyek baru",
     counts: "Yang terbawa",
     issues: "Yang perlu diperiksa",
@@ -114,6 +117,7 @@ pub fn render(r: &ImportReport, lang: &str) -> String {
     let kind = match r.kind {
         ImportKind::Scrivener => w.scrivener,
         ImportKind::Markdown => w.markdown,
+        ImportKind::Novelwriter => w.novelwriter,
     };
     let mut s = format!(
         "# {}\n\n- {}: {} ({kind})\n- {}: {}\n\n## {}\n\n",
@@ -146,11 +150,16 @@ pub fn render(r: &ImportReport, lang: &str) -> String {
         if list.is_empty() {
             continue;
         }
-        s.push_str(&format!(
-            "### {} ({})\n\n",
-            kind_title(lang, kind),
-            list.len()
-        ));
+        let heading = if r.kind == ImportKind::Novelwriter && kind == ImportIssueKind::Unsupported {
+            if lang == "id" {
+                "Format novelWriter yang perlu diperiksa"
+            } else {
+                "novelWriter formatting to review"
+            }
+        } else {
+            kind_title(lang, kind)
+        };
+        s.push_str(&format!("### {} ({})\n\n", heading, list.len()));
         for i in list.iter().take(MAX_PER_KIND) {
             let item = match kind {
                 ImportIssueKind::Unsupported => feature_name(lang, &i.item).unwrap_or(&i.item),

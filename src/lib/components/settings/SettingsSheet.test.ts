@@ -19,6 +19,7 @@ import { capabilities } from '../../sync/capabilities.svelte';
 import { syncHooks } from '../../sync/hooks';
 import { resetApplied } from '../../themes/apply';
 import { BUILTIN_THEME_IDS } from '../../themes/tokens';
+import * as platform from '../../platform';
 import SettingsSheet from './SettingsSheet.svelte';
 import '../../sync/components/SyncSettings.svelte';
 
@@ -583,6 +584,32 @@ describe('settings sheet: Appearance › Theme (P2 #7, #9)', () => {
     openSheet();
     await fireEvent.click(screen.getByTestId('theme-add'));
     expect(add).toHaveBeenCalledTimes(1);
+  });
+
+  it('mobile adds JSON through the file picker, without exposing the private folder', async () => {
+    vi.spyOn(platform, 'isMobileOs').mockReturnValue(true);
+    vi.spyOn(ipc, 'themesList').mockResolvedValue(listing([]));
+    const add = vi.spyOn(themes, 'addFile').mockResolvedValue();
+    const desktop = vi.spyOn(themes, 'add').mockResolvedValue();
+    openSheet();
+    await settle();
+    expect(screen.queryByTestId('theme-folder-box')).toBeNull();
+    const picker = input('theme-file');
+    expect(picker.accept).toBe('.json,application/json');
+    const click = vi.spyOn(picker, 'click');
+    await fireEvent.click(screen.getByTestId('theme-add'));
+    expect(click).toHaveBeenCalledTimes(1);
+    expect(desktop).not.toHaveBeenCalled();
+    const file = new File(['{}'], 'MSTYA.json', { type: 'application/json' });
+    await fireEvent.change(picker, { target: { files: [file] } });
+    await settle();
+    expect(add).toHaveBeenCalledExactlyOnceWith(file);
+    expect(picker.value).toBe('');
+    await fireEvent.change(picker, { target: { files: [file] } });
+    await settle();
+    expect(add).toHaveBeenCalledTimes(2);
+    await fireEvent.change(picker, { target: { files: [] } });
+    expect(add).toHaveBeenCalledTimes(2);
   });
 });
 

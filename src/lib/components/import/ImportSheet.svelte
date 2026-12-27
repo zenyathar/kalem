@@ -47,6 +47,7 @@
   const KINDS: [ImportKind, MessageKey, MessageKey][] = [
     ['scrivener', 'import.kind.scrivener', 'import.kind.scrivenerHint'],
     ['markdown', 'import.kind.markdown', 'import.kind.markdownHint'],
+    ['novelwriter', 'import.kind.novelwriter', 'import.kind.novelwriterHint'],
   ];
 
   const report = $derived(importer.report);

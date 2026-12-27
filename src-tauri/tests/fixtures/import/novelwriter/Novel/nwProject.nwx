@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<novelWriterXML fileVersion="1.5">
+  <project><name>Novel</name></project>
+  <settings><status><entry key="s000001">Черновик</entry></status></settings>
+  <content>
+    <item handle="0000000000001" parent="None" order="0" type="ROOT" class="NOVEL"><name>Роман</name></item>
+    <item handle="0000000000003" parent="0000000000002" order="0" type="FILE" class="NOVEL" layout="DOCUMENT"><name status="s000001" active="yes">Сцена</name></item>
+    <item handle="0000000000002" parent="0000000000001" order="0" type="FILE" class="NOVEL" layout="DOCUMENT"><name status="s000001" active="yes">Глава</name></item>
+    <item handle="0000000000004" parent="None" order="1" type="ROOT" class="CHARACTER"><name>Персонажи</name></item>
+    <item handle="0000000000005" parent="0000000000004" order="0" type="FILE" class="CHARACTER" layout="NOTE"><name active="yes">Герой</name></item>
+    <item handle="0000000000006" parent="None" order="2" type="ROOT" class="TRASH"><name>Корзина</name></item>
+    <item handle="0000000000007" parent="0000000000006" order="0" type="FILE" class="TRASH" layout="DOCUMENT"><name>Старое</name></item>
+  </content>
+</novelWriterXML>

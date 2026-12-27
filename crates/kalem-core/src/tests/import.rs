@@ -382,6 +382,10 @@ fn refusal_messages_match_the_contract() {
         message(ImportKind::Scrivener, &vault, &out),
         text("no_scrivx")
     );
+    assert_eq!(
+        message(ImportKind::Novelwriter, &vault, &out),
+        text("not_novelwriter")
+    );
 }
 
 #[test]
@@ -1122,4 +1126,39 @@ fn scrivener_ignores_deeply_nested_content_comments_without_overflow() {
         !deep_md.contains("DEEP LINKED COMMENT"),
         "expected deep comments file to be ignored, got {deep_md:?}"
     );
+}
+
+#[test]
+fn novelwriter_matches_outline_and_keeps_source_unchanged() {
+    let c = contract();
+    let (_t, src, dest) = source("novelwriter/Novel");
+    let before = stamps(&src);
+    let (result, events) = run(ImportKind::Novelwriter, &src, &dest, "en");
+    let report = result.unwrap();
+    check_outline(&dest, &report, &c["novelwriter"]);
+    assert_eq!(stamps(&src), before);
+    assert_eq!(events.first(), Some(&(ImportStage::Reading, 0, 7)));
+    assert!(matches!(events.last(), Some((ImportStage::Done, _, _))));
+    let p = open(&dest);
+    let info = p.snapshot().unwrap().project;
+    assert!(
+        info.statuses
+            .iter()
+            .any(|s| s.id == "nw-s000001" && s.name.as_deref() == Some("Черновик"))
+    );
+}
+
+#[test]
+fn novelwriter_refuses_bad_tree_without_writing_destination() {
+    let t = tempfile::tempdir().unwrap();
+    let src = t.path().join("source");
+    let dest = t.path().join("dest");
+    std::fs::create_dir_all(src.join("content")).unwrap();
+    let malformed = r#"<novelWriterXML><content>
+        <item handle="one" parent="two" type="FILE"><name>one</name></item>
+        <item handle="two" parent="one" type="FILE"><name>two</name></item>
+    </content></novelWriterXML>"#;
+    std::fs::write(src.join("nwProject.nwx"), malformed).unwrap();
+    assert!(run(ImportKind::Novelwriter, &src, &dest, "en").0.is_err());
+    assert!(!dest.exists());
 }

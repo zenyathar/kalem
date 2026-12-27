@@ -242,3 +242,57 @@ describe('why an import was refused', () => {
     }
   });
 });
+
+describe('mobile theme imports', () => {
+  const picked = (text: string, name = 'MSTYA.JSON') => {
+    const data = new TextEncoder().encode(text);
+    const file = new File([text], name);
+    return Object.assign(file, { arrayBuffer: vi.fn().mockResolvedValue(data.buffer) });
+  };
+
+  it('round-trips through IPC and the mock backend and reveals the imported theme', async () => {
+    const file = picked(fixture('moss.json'));
+    await themes.addFile(file);
+    expect(themes.cards.some((c) => c.key === 'moss')).toBe(true);
+    expect(themes.reveal).toBe('moss');
+    expect((await ipc.themesList()).files.some((f) => f.file === 'mstya.json')).toBe(true);
+    const log = window.__kalemIpcLog?.filter((e) => e.cmd === 'theme_import_bytes').at(-1);
+    expect(log?.args).toEqual({ data: '[redacted]' });
+  });
+
+  it('imports the exact bytes and keeps the selected file intact on replacement', async () => {
+    const text = '\uFEFF' + fixture('moss.json');
+    const file = picked(text);
+    const data = Array.from(new TextEncoder().encode(text));
+    const added = f('mstya.json', text.slice(1));
+    let files: ThemeFile[] = [];
+    vi.spyOn(ipc, 'themesList').mockImplementation(async () => ({ dir: '/cfg/themes', files }));
+    const imp = vi.spyOn(ipc, 'themeImportBytes').mockImplementation(async (_name, _data, replace) => {
+      if (!replace) throw new KalemError('theme_import_bytes', 'already_exists', 'already exists');
+      files = [added];
+      return added;
+    });
+    await themes.addFile(file);
+    expect(imp).toHaveBeenCalledExactlyOnceWith(file.name, data, false);
+    expect(ui.confirm?.title).toBe('Replace mstya.json?');
+    await ui.confirm!.run();
+    expect(imp).toHaveBeenLastCalledWith(file.name, data, true);
+    expect(file.arrayBuffer).toHaveBeenCalledTimes(1);
+    expect(themes.reveal).toBe('moss');
+  });
+
+  it('rejects oversized or incorrectly named files before reading and handles failed reads', async () => {
+    const imp = vi.spyOn(ipc, 'themeImportBytes');
+    const big = picked(' '.repeat(65_537));
+    const invalid = picked('{}', 'not-a-theme.txt');
+    await themes.addFile(big);
+    await themes.addFile(invalid);
+    expect(big.arrayBuffer).not.toHaveBeenCalled();
+    expect(invalid.arrayBuffer).not.toHaveBeenCalled();
+    const broken = picked('{}');
+    broken.arrayBuffer.mockRejectedValue(new Error('read failed'));
+    await themes.addFile(broken);
+    expect(imp).not.toHaveBeenCalled();
+    expect(ui.toasts.at(-1)?.kind).toBe('error');
+  });
+});

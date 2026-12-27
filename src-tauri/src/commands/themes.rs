@@ -40,6 +40,23 @@ pub async fn theme_import(
 }
 
 #[tauri::command]
+pub async fn theme_import_bytes(
+    app: AppHandle,
+    name: String,
+    data: Vec<u8>,
+    replace: Option<bool>,
+) -> Result<ThemeFile, IpcError> {
+    let dir = themes_dir(&app)?;
+    Ok(themes::import_bytes(
+        &StdFs,
+        &dir,
+        &name,
+        data,
+        replace.unwrap_or(false),
+    )?)
+}
+
+#[tauri::command]
 pub async fn theme_remove(app: AppHandle, file: String) -> Result<ThemesListing, IpcError> {
     let dir = themes_dir(&app)?;
     Ok(themes::remove(&StdFs, &dir, &file)?)

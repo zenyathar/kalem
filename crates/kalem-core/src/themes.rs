@@ -124,12 +124,38 @@ pub fn import(fs: &dyn ProjectFs, dir: &Path, source: &Path, replace: bool) -> R
         io::ErrorKind::NotFound => not_found(),
         _ => io_err(source, e),
     })?;
+    store_bytes(fs, dir, &name, data, replace)
+}
+
+pub fn import_bytes(
+    fs: &dyn ProjectFs,
+    dir: &Path,
+    name: &str,
+    data: Vec<u8>,
+    replace: bool,
+) -> Result<ThemeFile> {
+    if name.contains(['/', '\\', ':', '\0']) {
+        return Err(refused("not_file"));
+    }
+    if !is_json_name(name) {
+        return Err(refused("not_json_ext"));
+    }
+    store_bytes(fs, dir, name, data, replace)
+}
+
+fn store_bytes(
+    fs: &dyn ProjectFs,
+    dir: &Path,
+    name: &str,
+    data: Vec<u8>,
+    replace: bool,
+) -> Result<ThemeFile> {
     if data.len() as u64 > MAX_BYTES {
         return Err(refused("too_large"));
     }
     let bytes = u32::try_from(data.len()).unwrap_or(u32::MAX);
     let text = text_of(data.clone()).ok_or_else(|| refused("not_utf8"))?;
-    let file = file_name(&name);
+    let file = file_name(name);
     let target = dir.join(&file);
     let answer = ThemeFile {
         file,

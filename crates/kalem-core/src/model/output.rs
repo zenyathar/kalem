@@ -177,6 +177,7 @@ pub struct TrashDeleted {
 pub enum ImportKind {
     Scrivener,
     Markdown,
+    Novelwriter,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]

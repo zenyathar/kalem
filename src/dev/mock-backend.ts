@@ -614,7 +614,7 @@ const MUTATING = new Set([
   'project_storyboard_set',
 ]);
 
-const NO_MENTIONS = new Set(['board_list', 'board_read', 'board_create', 'board_save', 'board_rename', 'board_delete', 'packs_status', 'pack_download', 'pack_cancel', 'pack_import', 'pack_remove', 'pack_wasm_bytes', 'pack_grammar_json', 'pack_dict_add', 'pack_dict_remove', 'pack_rule_ignore', 'pack_rule_restore', 'thesaurus_lookup', 'project_storyboard_set', 'storyboard_prev_chapter_end', 'storyboard_roughs_list', 'storyboard_attach_rough', 'storyboard_linked_folder_get', 'storyboard_pick_linked_folder', 'storyboard_clear_linked_folder', 'storyboard_scan_linked_folder', 'storyboard_scan_cancel', 'storyboard_apply_refresh', 'storyboard_commit_refresh', 'storyboard_unused_roughs', 'storyboard_prune_unused_roughs', 'storyboard_sheet_save', 'comic_export_pdf', 'storyboard_sketch_read', 'storyboard_sketch_create', 'storyboard_sketch_save', 'storyboard_sketch_keep_recovery', 'storyboard_sketch_combine', 'storyboard_sketch_resolve_live', 'storyboard_sketch_combine_recovery', 'storyboard_export_drawing_folder', 'storyboard_export_drawing_page', 'storyboard_share_drawing_page', 'quote_card_save', 'quote_card_share', 'report_details', 'report_send', 'update_status', 'update_settings_set', 'update_check', 'update_install', 'update_take_restart', 'family_suggest', 'themes_list', 'theme_import', 'theme_remove', 'window_vibrancy_set', 'pointer_show', 'names_info', 'names_generate', 'names_shortlist', 'names_shortlist_set', 'names_shortlist_toggle', 'fonts_list', 'imported_fonts_list', 'font_import', 'font_read', 'font_remove', 'regex_check', 'recent_projects', 'recent_remove', 'project_delete_preflight', 'project_delete_local', 'project_startup', 'project_startup_done', 'app_capabilities']);
+const NO_MENTIONS = new Set(['board_list', 'board_read', 'board_create', 'board_save', 'board_rename', 'board_delete', 'packs_status', 'pack_download', 'pack_cancel', 'pack_import', 'pack_remove', 'pack_wasm_bytes', 'pack_grammar_json', 'pack_dict_add', 'pack_dict_remove', 'pack_rule_ignore', 'pack_rule_restore', 'thesaurus_lookup', 'project_storyboard_set', 'storyboard_prev_chapter_end', 'storyboard_roughs_list', 'storyboard_attach_rough', 'storyboard_linked_folder_get', 'storyboard_pick_linked_folder', 'storyboard_clear_linked_folder', 'storyboard_scan_linked_folder', 'storyboard_scan_cancel', 'storyboard_apply_refresh', 'storyboard_commit_refresh', 'storyboard_unused_roughs', 'storyboard_prune_unused_roughs', 'storyboard_sheet_save', 'comic_export_pdf', 'storyboard_sketch_read', 'storyboard_sketch_create', 'storyboard_sketch_save', 'storyboard_sketch_keep_recovery', 'storyboard_sketch_combine', 'storyboard_sketch_resolve_live', 'storyboard_sketch_combine_recovery', 'storyboard_export_drawing_folder', 'storyboard_export_drawing_page', 'storyboard_share_drawing_page', 'quote_card_save', 'quote_card_share', 'report_details', 'report_send', 'update_status', 'update_settings_set', 'update_check', 'update_install', 'update_take_restart', 'family_suggest', 'themes_list', 'theme_import', 'theme_import_bytes', 'theme_remove', 'window_vibrancy_set', 'pointer_show', 'names_info', 'names_generate', 'names_shortlist', 'names_shortlist_set', 'names_shortlist_toggle', 'fonts_list', 'imported_fonts_list', 'font_import', 'font_read', 'font_remove', 'regex_check', 'recent_projects', 'recent_remove', 'project_delete_preflight', 'project_delete_local', 'project_startup', 'project_startup_done', 'app_capabilities']);
 
 const CODEX_QUIET = new Set(['project_open', 'project_create', 'codex_list', 'codex_create', 'codex_set', 'codex_from_name', 'family_create', 'codex_family_link', 'codex_family_unlink']);
 
@@ -1683,6 +1683,8 @@ export class MockBackend {
         return this.themes.list();
       case 'theme_import':
         return this.themes.import(s('path'), a.replace === true);
+      case 'theme_import_bytes':
+        return this.themes.importBytes(s('name'), a.data, a.replace === true);
       case 'theme_remove':
         return this.themes.remove(s('file'));
       case 'window_vibrancy_set':
@@ -5971,12 +5973,12 @@ ${ids.map((id) => `  - ${id} # saved position`).join('\n')}`);
 
   private async importProject(a: Record<string, unknown>): Promise<ImportResult> {
     const { kind, source, dest, lang } = a as { kind: ImportKind; source: string; dest: string; lang: string };
-    if (kind !== 'scrivener' && kind !== 'markdown') throw `invalid args \`kind\` for command \`import_project\``;
+    if (kind !== 'scrivener' && kind !== 'markdown' && kind !== 'novelwriter') throw `invalid args \`kind\` for command \`import_project\``;
     if (typeof source !== 'string' || typeof dest !== 'string') throw `invalid args \`source\` for command \`import_project\``;
     if (!this.fixtures.imports) throw err('io', 'the mock was built without import.json');
     const found = mockSourceKind(source);
     if (!found) throw err('not_found', `no such source: ${source}`);
-    if (found !== kind) throw err('invalid', IMPORT_REFUSALS[kind === 'scrivener' ? 'not_scrivener' : 'not_folder']);
+    if (found !== kind) throw err('invalid', IMPORT_REFUSALS[kind === 'scrivener' ? 'not_scrivener' : kind === 'novelwriter' ? 'not_novelwriter' : 'not_folder']);
     if (!isAbsolutePath(dest)) throw err('invalid', IMPORT_REFUSALS.not_absolute);
     const norm = (s: string) => s.replace(/\/+$/, '');
     if (norm(dest) === norm(source) || norm(dest).startsWith(`${norm(source)}/`) || norm(source).startsWith(`${norm(dest)}/`)) {

@@ -139,6 +139,22 @@
   }
  },
  {
+  "slug": "import-theme",
+  "topic": 1,
+  "en": {
+   "q": "How do I add a custom theme?",
+   "a": "In Settings › Appearance, choose Add theme… and pick a JSON theme file (up to 64 KiB). Choose the newly added theme in the list or in the light and dark pickers. Kalem keeps a local copy, so import it again on another device. Replacing a different file of the same name asks first.",
+   "where": "Settings › Appearance",
+   "keys": ""
+  },
+  "id": {
+   "q": "Bagaimana cara menambahkan tema kustom?",
+   "a": "Di Pengaturan › Tampilan, pilih Tambah tema… lalu pilih file tema JSON (maks. 64 KiB). Pilih tema baru di daftar atau di pilihan tema terang dan gelap. Kalem menyimpan salinan lokal, jadi impor ulang di perangkat lain. Mengganti file berbeda dengan nama yang sama perlu konfirmasi.",
+   "where": "Pengaturan › Tampilan",
+   "keys": ""
+  }
+ },
+ {
   "slug": "import-writing-font",
   "topic": 2,
   "en": {
@@ -1117,5 +1133,21 @@
     "where": "Menu judul buku › Simpan cadangan (.zip)…; Selamat Datang › Pulihkan cadangan (.zip)…"
    }
   }
+ },
+{
+ "slug": "import-novelwriter",
+ "topic": 1,
+ "en": {
+  "q": "How do I import a novelWriter manuscript?",
+  "a": "On desktop, choose Import… on Welcome, select novelWriter project and pick the folder with nwProject.nwx and content/. Extract a ZIP backup first. Kalem makes a new copy, keeps scene order and synopsis, and excludes notes and archived material from Compile. Review the report for formatting that needs attention. On Android, open or sync the resulting Kalem project.",
+  "where": "Desktop: Welcome › Import…",
+  "keys": ""
+ },
+ "id": {
+  "q": "Bagaimana cara mengimpor naskah novelWriter?",
+  "a": "Di desktop, pilih Impor… pada layar sambutan, pilih Proyek novelWriter, lalu pilih folder yang berisi nwProject.nwx dan content/. Ekstrak cadangan ZIP terlebih dahulu. Kalem membuat salinan baru, menjaga urutan adegan dan sinopsis, serta tidak menyertakan catatan dan arsip dalam Kompilasi. Periksa laporan untuk format yang perlu ditinjau. Di Android, buka atau sinkronkan proyek Kalem hasil impor.",
+  "where": "Desktop: Layar sambutan › Impor…",
+  "keys": ""
  }
+}
 ]
