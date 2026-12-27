@@ -56,7 +56,7 @@ describe('font picker', () => {
     expect(screen.queryAllByTestId('settings-font-option')).toHaveLength(0);
     expect(button().textContent).toContain('Literata (default)');
     expect(button().getAttribute('aria-expanded')).toBe('false');
-    expect(screen.getByTestId('settings-font-preview').style.fontFamily).toBe('var(--serif)');
+    expect(screen.getByTestId('settings-font-preview').style.fontFamily).toBe('var(--default-serif)');
     await openList();
     expect(button().getAttribute('aria-expanded')).toBe('true');
     expect(screen.getByTestId('settings-font-status').textContent).toBe('Looking for installed fonts…');
@@ -136,7 +136,7 @@ describe('font picker', () => {
     expect(popup()).not.toBeNull();
     await fireEvent.click(option('system:DejaVu Sans'));
     expect(settings.editorFont).toBe('system:DejaVu Sans');
-    expect(root().getPropertyValue('--prose-font')).toBe('"DejaVu Sans", var(--serif)');
+    expect(root().getPropertyValue('--prose-font')).toBe('"DejaVu Sans", var(--default-serif)');
   });
 
   it('the search filters every face, bundled and installed; the first match is active', async () => {
@@ -157,7 +157,7 @@ describe('font picker', () => {
     await settle();
     expect(screen.getByTestId('settings-font-missing').textContent).toBe("Nope Sans isn't installed on this device, so Literata is shown.");
     expect(settings.editorFont).toBe('system:Nope Sans');
-    expect(root().getPropertyValue('--prose-font')).toBe('var(--serif)');
+    expect(root().getPropertyValue('--prose-font')).toBe('var(--default-serif)');
     expect(button().textContent).toContain('Nope Sans');
     await openList();
     expect(options().some((o) => o.getAttribute('aria-selected') === 'true')).toBe(false);
@@ -216,7 +216,7 @@ describe('sliders, paragraphs and reset', () => {
     await fireEvent.click(screen.getByTestId('settings-typography-reset'));
     expect(settings.typography).toEqual(TYPOGRAPHY_DEFAULTS);
     expect(editorMode.paragraphs).toBe('book');
-    expect(root().getPropertyValue('--prose-font')).toBe('var(--serif)');
+    expect(root().getPropertyValue('--prose-font')).toBe('var(--default-serif)');
     expect(root().getPropertyValue('--prose-size')).toBe('18px');
     expect(radio('book').checked).toBe(true);
   });

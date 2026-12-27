@@ -5,7 +5,7 @@ import { setParagraphStyle } from './setup';
 const SANS_FALLBACK = "'Segoe UI', system-ui, -apple-system, 'Noto Sans', sans-serif";
 
 export const BUNDLED_STACKS: Record<Exclude<EditorFont, `system:${string}` | `custom:${string}`>, string> = {
-  literata: 'var(--serif)',
+  literata: 'var(--default-serif)',
   'plex-sans': `'IBM Plex Sans', ${SANS_FALLBACK}`,
   'plex-mono': "'IBM Plex Mono', ui-monospace, 'Cascadia Mono', monospace",
   atkinson: `'Atkinson Hyperlegible', ${SANS_FALLBACK}`,
@@ -24,7 +24,7 @@ export function importedId(font: EditorFont): string | null {
 }
 
 export function importedStack(id: string): string {
-  return `"kalem-imported-${id}", var(--serif)`;
+  return `"kalem-imported-${id}", var(--default-serif)`;
 }
 
 export function fontStack(font: EditorFont): string {
@@ -32,7 +32,7 @@ export function fontStack(font: EditorFont): string {
   if (id) return importedStack(id);
   const family = systemFamily(font);
   if (family === null) return BUNDLED_STACKS[font as keyof typeof BUNDLED_STACKS] ?? BUNDLED_STACKS.literata;
-  return `${quoteFamily(family)}, var(--serif)`;
+  return `${quoteFamily(family)}, var(--default-serif)`;
 }
 
 export function typographyVars(t: Typography, missing = false): Record<string, string> {

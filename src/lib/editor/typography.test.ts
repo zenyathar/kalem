@@ -28,14 +28,14 @@ afterEach(() => {
 
 describe('font stacks', () => {
   it('bundled choices', () => {
-    expect(fontStack('literata')).toBe('var(--serif)');
+    expect(fontStack('literata')).toBe('var(--default-serif)');
     expect(fontStack('plex-sans')).toMatch(/^'IBM Plex Sans', /);
     expect(fontStack('plex-mono')).toBe("'IBM Plex Mono', ui-monospace, 'Cascadia Mono', monospace");
     expect(fontStack('atkinson')).toMatch(/^'Atkinson Hyperlegible', .*sans-serif$/);
   });
 
   it('a system family is quoted, escaped, and falls back to Literata', () => {
-    expect(fontStack('system:DejaVu Sans')).toBe('"DejaVu Sans", var(--serif)');
+    expect(fontStack('system:DejaVu Sans')).toBe('"DejaVu Sans", var(--default-serif)');
     expect(quoteFamily('My "Odd" \\ Font')).toBe('"My \\"Odd\\" \\\\ Font"');
     expect(quoteFamily('Two\nLines')).toBe('"Two Lines"');
     expect(quoteFamily('Ñandú Sans; }')).toBe('"Ñandú Sans; }"');
@@ -45,7 +45,7 @@ describe('font stacks', () => {
 describe('custom properties', () => {
   it('the defaults are exactly the Utsuwa values from before P1', () => {
     expect(typographyVars(TYPOGRAPHY_DEFAULTS)).toEqual({
-      '--prose-font': 'var(--serif)',
+      '--prose-font': 'var(--default-serif)',
       '--prose-size': '18px',
       '--prose-leading': '1.66',
       '--prose-opsz': "'opsz' 18",
@@ -93,11 +93,11 @@ describe('installed fonts', () => {
     await settle();
     expect(missingFont()).toBe('Nope Sans');
     expect(changed).toHaveBeenCalled();
-    expect(root().getPropertyValue('--prose-font')).toBe('var(--serif)');
+    expect(root().getPropertyValue('--prose-font')).toBe('var(--default-serif)');
 
     applyTypography({ ...t, editorFont: 'system:dejavu sans' });
     expect(missingFont()).toBeNull();
-    expect(root().getPropertyValue('--prose-font')).toBe('"dejavu sans", var(--serif)');
+    expect(root().getPropertyValue('--prose-font')).toBe('"dejavu sans", var(--default-serif)');
     await systemFonts();
     expect(spy).toHaveBeenCalledTimes(1);
   });
@@ -138,7 +138,7 @@ describe('imported writing fonts', () => {
     try {
       const read = vi.spyOn(ipc, 'fontRead').mockResolvedValue('AAEAAA==');
       applyTypography(t);
-      expect(root().getPropertyValue('--prose-font')).toBe('var(--serif)');
+      expect(root().getPropertyValue('--prose-font')).toBe('var(--default-serif)');
       await vi.waitFor(() => expect(mock.add).toHaveBeenCalledWith(mock.face));
       expect(read).toHaveBeenCalledWith(id);
       expect(root().getPropertyValue('--prose-font')).toContain(`kalem-imported-${id}`);
@@ -161,7 +161,7 @@ describe('imported writing fonts', () => {
       await vi.waitFor(() => expect(mock.face.load).toHaveBeenCalled());
       await settle();
       expect(mock.add).not.toHaveBeenCalled();
-      expect(root().getPropertyValue('--prose-font')).toBe('var(--serif)');
+      expect(root().getPropertyValue('--prose-font')).toBe('var(--default-serif)');
     } finally { mock.restore(); }
   });
 
@@ -170,6 +170,6 @@ describe('imported writing fonts', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     applyTypography(t);
     await vi.waitFor(() => expect(missingFont()).toBe(id));
-    expect(root().getPropertyValue('--prose-font')).toBe('var(--serif)');
+    expect(root().getPropertyValue('--prose-font')).toBe('var(--default-serif)');
   });
 });

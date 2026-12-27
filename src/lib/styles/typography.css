@@ -1,8 +1,11 @@
 /* Utsuwa type: Literata for the manuscript, IBM Plex Sans for the UI. Both are bundled
    (fonts.css, FONTS.md); the rest of each stack is system faces. */
 :root {
-  --serif: 'Literata Variable', 'Literata', 'Noto Serif', Georgia, 'Times New Roman', serif;
-  --sans: 'IBM Plex Sans', 'Segoe UI', system-ui, -apple-system, 'Noto Sans', sans-serif;
+  --default-serif: 'Literata Variable', 'Literata', 'Noto Serif', Georgia, 'Times New Roman', serif;
+  --default-sans: 'IBM Plex Sans', 'Segoe UI', system-ui, -apple-system, 'Noto Sans', sans-serif;
+
+  --serif: var(--prose-font, var(--default-serif));
+  --sans: var(--prose-font, var(--default-sans));
 
   --ui-size: 14px;
   --ui-small: 12px;
@@ -236,5 +239,9 @@ kbd {
 }
 
 :root[data-imported-prose-font] .cm-editor .cm-scroller {
+  font-synthesis: weight style;
+}
+
+:root[data-imported-prose-font] body {
   font-synthesis: weight style;
 }
